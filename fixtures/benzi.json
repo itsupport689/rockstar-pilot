@@ -1,0 +1,58 @@
+[
+  {
+    "id": "M01",
+    "text": "RENT",
+    "is_new": true,
+    "tagged": false,
+    "mentions_benzi": false
+  },
+  {
+    "id": "M02",
+    "text": "How much is the rent?",
+    "is_new": true,
+    "tagged": false,
+    "mentions_benzi": false
+  },
+  {
+    "id": "M03",
+    "text": "rent",
+    "is_new": true,
+    "tagged": false,
+    "mentions_benzi": false
+  },
+  {
+    "id": "M04",
+    "text": "RENT!",
+    "is_new": true,
+    "tagged": false,
+    "mentions_benzi": false
+  },
+  {
+    "id": "M05",
+    "text": " RENT",
+    "is_new": true,
+    "tagged": false,
+    "mentions_benzi": false
+  },
+  {
+    "id": "M06",
+    "text": "RENT ",
+    "is_new": true,
+    "tagged": false,
+    "mentions_benzi": false
+  },
+  {
+    "id": "M07",
+    "text": "RENT",
+    "is_new": true,
+    "tagged": true,
+    "mentions_benzi": false
+  },
+  {
+    "id": "M08",
+    "text": "Benzi: RENT",
+    "is_new": true,
+    "tagged": false,
+    "mentions_benzi": true
+  }
+]
