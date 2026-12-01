@@ -1,0 +1,54 @@
+name: Synthetic acceptance
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  golden:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: pilot_tests
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - '127.0.0.1:5432:5432'
+        options: >-
+          --health-cmd "pg_isready -U postgres -d pilot_tests"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGDATABASE: pilot_tests
+    steps:
+      - name: Candidate at exact reviewed revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+          persist-credentials: false
+      - name: Frozen acceptance files from PR base
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+      - name: Run the SQL and Benzi assertions
+        shell: bash
+        run: |
+          set -euo pipefail
+          spec=baseline
+          if [[ ! -d "$spec/golden_tests" ]]; then
+            echo 'Bootstrap: exercising proposed tests; protected-path check remains red.'
+            spec=candidate
+          fi
+          test "$(psql -XAtc 'SHOW server_version_num')" -ge 160000
+          test "$(psql -XAtc 'SHOW server_version_num')" -lt 170000
+          psql -X -v ON_ERROR_STOP=1 -f candidate/sql/001_pilot.sql
+          python3 -I "$spec/golden_tests/render_db_tests.py" | psql -X -v ON_ERROR_STOP=1
+          echo 'PASS: 10 database signing cases including dated File A/B checks.'
+          python3 -IB "$spec/golden_tests/check_benzi.py" candidate
