@@ -1,0 +1,4 @@
+# Protected paths owned by the repository owner.
+/fixtures/ @itsupport689
+/golden_tests/ @itsupport689
+/.github/ @itsupport689
