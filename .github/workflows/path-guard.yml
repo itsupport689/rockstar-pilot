@@ -1,0 +1,37 @@
+name: Protected paths
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  path-guard:
+    name: Path guard (${{ github.event_name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the trusted base only
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Inspect change names without executing the PR
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_NO: ${{ github.event.pull_request.number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "+refs/pull/$PR_NO/head:refs/pilot/candidate"
+          test "$(git rev-parse refs/pilot/candidate)" = "$HEAD"
+          if [[ -f .github/check_paths.sh ]]; then
+            bash .github/check_paths.sh "$BASE" "$HEAD"
+          else
+            # On the bootstrap PR the base does not yet contain the guard. Fail closed.
+            echo 'FAIL: protected guard absent on base; bootstrap is not exempt.'
+            exit 1
+          fi

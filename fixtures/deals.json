@@ -1,0 +1,241 @@
+[
+  {
+    "id": "FILE-A",
+    "deposit_due_cents": 200000,
+    "rent_due_cents": 180000,
+    "deal_outcome": "Completed",
+    "collection_status": "Partial",
+    "payout_status": "Pending",
+    "commission_owed_cents": 35000,
+    "check_at": "2030-01-10T12:00:00Z",
+    "archived_signed_at": "2030-01-10T12:00:00Z",
+    "payments": [
+      {
+        "kind": "deposit",
+        "cents": 100000,
+        "received_at": "2030-01-02T12:00:00Z"
+      },
+      {
+        "kind": "deposit",
+        "cents": 100000,
+        "received_at": "2030-01-04T12:00:00Z"
+      },
+      {
+        "kind": "first_month",
+        "cents": 180000,
+        "received_at": "2030-01-08T12:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "FILE-B",
+    "deposit_due_cents": 200000,
+    "rent_due_cents": 180000,
+    "deal_outcome": "Completed",
+    "collection_status": "Partial",
+    "payout_status": "Pending",
+    "commission_owed_cents": 0,
+    "check_at": "2030-01-10T12:00:00Z",
+    "archived_signed_at": "2030-01-10T12:00:00Z",
+    "payments": [
+      {
+        "kind": "deposit",
+        "cents": 200000,
+        "received_at": "2030-01-04T12:00:00Z"
+      },
+      {
+        "kind": "first_month",
+        "cents": 179900,
+        "received_at": "2030-01-08T12:00:00Z"
+      },
+      {
+        "kind": "first_month",
+        "cents": 100,
+        "received_at": "2030-01-11T12:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "D03",
+    "deposit_due_cents": 200000,
+    "rent_due_cents": 180000,
+    "deal_outcome": "Interview",
+    "collection_status": "Partial",
+    "payout_status": "Pending",
+    "commission_owed_cents": 0,
+    "check_at": "2030-01-10T12:00:00Z",
+    "archived_signed_at": null,
+    "payments": [
+      {
+        "kind": "deposit",
+        "cents": 199900,
+        "received_at": "2030-01-04T12:00:00Z"
+      },
+      {
+        "kind": "first_month",
+        "cents": 180000,
+        "received_at": "2030-01-08T12:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "D04",
+    "deposit_due_cents": 200000,
+    "rent_due_cents": 180000,
+    "deal_outcome": "Interview",
+    "collection_status": "Partial",
+    "payout_status": "Pending",
+    "commission_owed_cents": 0,
+    "check_at": "2030-01-10T12:00:00Z",
+    "archived_signed_at": null,
+    "payments": [
+      {
+        "kind": "deposit",
+        "cents": 200000,
+        "received_at": "2030-01-04T12:00:00Z"
+      },
+      {
+        "kind": "first_month",
+        "cents": 179900,
+        "received_at": "2030-01-08T12:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "D05",
+    "deposit_due_cents": 200000,
+    "rent_due_cents": 180000,
+    "deal_outcome": "Interview",
+    "collection_status": "Paid",
+    "payout_status": "Pending",
+    "commission_owed_cents": 0,
+    "check_at": "2030-01-10T12:00:00Z",
+    "archived_signed_at": null,
+    "payments": [
+      {
+        "kind": "deposit",
+        "cents": 200000,
+        "received_at": "2030-01-04T12:00:00Z"
+      },
+      {
+        "kind": "first_month",
+        "cents": 180000,
+        "received_at": "2030-01-10T12:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "D06",
+    "deposit_due_cents": 200000,
+    "rent_due_cents": 180000,
+    "deal_outcome": "Interview",
+    "collection_status": "Paid",
+    "payout_status": "Pending",
+    "commission_owed_cents": 0,
+    "check_at": "2030-01-10T12:00:00Z",
+    "archived_signed_at": null,
+    "payments": [
+      {
+        "kind": "deposit",
+        "cents": 200100,
+        "received_at": "2030-01-04T12:00:00Z"
+      },
+      {
+        "kind": "first_month",
+        "cents": 180100,
+        "received_at": "2030-01-08T12:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "D07",
+    "deposit_due_cents": 200000,
+    "rent_due_cents": 180000,
+    "deal_outcome": "Interview",
+    "collection_status": "Partial",
+    "payout_status": "Pending",
+    "commission_owed_cents": 0,
+    "check_at": "2030-01-10T12:00:00Z",
+    "archived_signed_at": null,
+    "payments": [
+      {
+        "kind": "deposit",
+        "cents": 200100,
+        "received_at": "2030-01-04T12:00:00Z"
+      },
+      {
+        "kind": "first_month",
+        "cents": 179900,
+        "received_at": "2030-01-08T12:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "D08",
+    "deposit_due_cents": 200000,
+    "rent_due_cents": 180000,
+    "deal_outcome": "Interview",
+    "collection_status": "Partial",
+    "payout_status": "Pending",
+    "commission_owed_cents": 0,
+    "check_at": "2030-01-10T12:00:00Z",
+    "archived_signed_at": null,
+    "payments": [
+      {
+        "kind": "deposit",
+        "cents": 199900,
+        "received_at": "2030-01-04T12:00:00Z"
+      },
+      {
+        "kind": "first_month",
+        "cents": 180100,
+        "received_at": "2030-01-08T12:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "D09",
+    "deposit_due_cents": 200000,
+    "rent_due_cents": 180000,
+    "deal_outcome": "New File",
+    "collection_status": "Unpaid",
+    "payout_status": "Pending",
+    "commission_owed_cents": 0,
+    "check_at": "2030-01-10T12:00:00Z",
+    "archived_signed_at": null,
+    "payments": []
+  },
+  {
+    "id": "D10",
+    "deposit_due_cents": 200000,
+    "rent_due_cents": 180000,
+    "deal_outcome": "Interview",
+    "collection_status": "Paid",
+    "payout_status": "Pending",
+    "commission_owed_cents": 0,
+    "check_at": "2030-01-10T12:00:00Z",
+    "archived_signed_at": null,
+    "payments": [
+      {
+        "kind": "deposit",
+        "cents": 160000,
+        "received_at": "2030-01-02T12:00:00Z"
+      },
+      {
+        "kind": "deposit",
+        "cents": 40000,
+        "received_at": "2030-01-06T12:00:00Z"
+      },
+      {
+        "kind": "first_month",
+        "cents": 90000,
+        "received_at": "2030-01-03T12:00:00Z"
+      },
+      {
+        "kind": "first_month",
+        "cents": 90000,
+        "received_at": "2030-01-09T12:00:00Z"
+      }
+    ]
+  }
+]
