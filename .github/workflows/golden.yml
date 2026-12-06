@@ -6,6 +6,8 @@ permissions:
   contents: read
 jobs:
   golden:
+    # Pilot job branches use the separately admitted, base-owned Captain workflow.
+    if: ${{ !(github.base_ref == 'main' && startsWith(github.head_ref, 'jobs/') && github.event.pull_request.head.repo.full_name == vars.CAPTAIN_WORKER_REPO && github.event.pull_request.head.repo.fork) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     services:
@@ -52,3 +54,8 @@ jobs:
           python3 -I "$spec/golden_tests/render_db_tests.py" | psql -X -v ON_ERROR_STOP=1
           echo 'PASS: 10 database signing cases including dated File A/B checks.'
           python3 -IB "$spec/golden_tests/check_benzi.py" candidate
+      - name: Exercise proposed Captain controls (no Slack, models or credentials)
+        if: ${{ hashFiles('candidate/golden_tests/captain/test_controls.py') != '' }}
+        run: |
+          python3 -IB candidate/golden_tests/captain/test_controls.py
+          python3 -IB candidate/golden_tests/captain/test_receipt.py

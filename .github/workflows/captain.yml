@@ -1,0 +1,117 @@
+name: Captain synthetic verifier
+run-name: "RVG ${{ github.event.pull_request.head.ref }} @ ${{ github.event.pull_request.head.sha }}"
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize]
+permissions: {}
+jobs:
+  budget:
+    name: repair-budget
+    if: startsWith(github.event.pull_request.head.ref, 'jobs/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: write # append the upstream reservation; never run candidate code here
+      actions: read
+    outputs:
+      slot: ${{ steps.claim.outputs.slot }}
+      job: ${{ steps.claim.outputs.job }}
+      sha: ${{ steps.claim.outputs.sha }}
+      case: ${{ steps.claim.outputs.case }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - id: claim
+        name: Reserve attempt on upstream (fail closed)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALLOWED_FORK: ${{ vars.CAPTAIN_WORKER_REPO }}
+        run: python3 -IB golden_tests/captain/budget.py
+  verify:
+    name: pilot-verify
+    needs: budget
+    outputs:
+      passed_ids: ${{ steps.assertions.outputs.passed_ids }}
+      mismatch: ${{ steps.assertions.outputs.mismatch }}
+      db: ${{ steps.db.conclusion }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: pilot_tests
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['127.0.0.1:5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 8
+    env:
+      SLOT: ${{ needs.budget.outputs.slot }}
+      SHA: ${{ needs.budget.outputs.sha }}
+      CASE: ${{ needs.budget.outputs.case }}
+      BASE: ${{ github.event.pull_request.base.sha }}
+      PR: ${{ github.event.pull_request.number }}
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGDATABASE: pilot_tests
+      CAPTAIN_PYTHON_IMAGE: ${{ vars.CAPTAIN_PYTHON_IMAGE }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Read candidate objects; do not check out candidate files
+        run: |
+          set -euo pipefail
+          git fetch --no-tags "https://github.com/$GITHUB_REPOSITORY.git" "refs/pull/$PR/head"
+          test "$(git rev-parse FETCH_HEAD)" = "$SHA"
+          git merge-base --is-ancestor "$BASE" "$SHA"
+      - name: Run locked controls
+        run: |
+          python3 -IB golden_tests/captain/test_controls.py
+          python3 -IB golden_tests/captain/test_receipt.py
+      - id: db
+        name: File A reuses the locked Postgres 16 signing suite
+        if: env.CASE == 'file-a'
+        run: |
+          set -euo pipefail
+          test "$(psql -XAtc "SELECT current_setting('server_version_num')::int / 10000")" = 16
+          psql -X -v ON_ERROR_STOP=1 -f sql/001_pilot.sql
+          python3 -I golden_tests/render_db_tests.py | psql -X -v ON_ERROR_STOP=1
+      - name: Prepare isolated public Python image for Benzi
+        if: env.CASE == 'benzi'
+        run: |
+          set -euo pipefail
+          [[ "$CAPTAIN_PYTHON_IMAGE" =~ ^python@sha256:[a-f0-9]{64}$ ]]
+          docker pull "$CAPTAIN_PYTHON_IMAGE"
+      - id: assertions
+        name: Assert candidate
+        run: python3 -IB golden_tests/captain/verify.py
+      - name: Repairable assertion recorded
+        if: failure() && steps.assertions.outputs.mismatch == 'yes' && (env.CASE == 'benzi' || env.CASE == 'unfixable')
+        run: echo 'The verifier observed a candidate assertion mismatch.'
+  receipt:
+    name: Captain receipt
+    if: always() && startsWith(github.event.pull_request.head.ref, 'jobs/')
+    needs: [budget, verify]
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    env:
+      CHECKS: ${{ toJSON(needs) }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      BASE: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Report only an explicit success from every required job
+        run: python3 -IB golden_tests/captain/receipt.py

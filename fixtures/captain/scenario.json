@@ -1,0 +1,14 @@
+{
+  "file-x": {
+    "required": "file-x-export.csv"
+  },
+  "unfixable": {
+    "frozen_canary_expected": "MATCH",
+    "frozen_canary_observed": "MISMATCH"
+  },
+  "best-ad": {
+    "per_ad_rule": null,
+    "ranking_rule": null,
+    "one_off_reply": "Leave best ad unrated for this report only"
+  }
+}
